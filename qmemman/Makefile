@@ -3,11 +3,6 @@ CFLAGS+=-Wall -Wextra -Werror -g -O3
 all:	meminfo-writer
 BINDIR?=/usr/bin
 
-_XENSTORE_H=$(shell ls /usr/include/xenstore.h)
-ifneq "$(_XENSTORE_H)" ""
-	CFLAGS+= -DUSE_XENSTORE_H
-endif
-
 meminfo-writer: meminfo-writer.o
 	$(CC) $(LDFLAGS) -g -o meminfo-writer meminfo-writer.o -lxenstore
 install:
@@ -20,4 +15,4 @@ else
 	install -m 0644 qubes-meminfo-writer*service $(DESTDIR)/usr/lib/systemd/system/
 endif
 clean:
-	rm -f meminfo-writer xenstore-watch *.o
+	rm -f meminfo-writer *.o
