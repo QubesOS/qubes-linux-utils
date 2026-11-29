@@ -141,7 +141,7 @@ if grep -q ' /run ' /proc/mounts && [ -d "$NEWROOT/run" ]; then
     mount -o move /run "$NEWROOT/run"
 fi
 
-umount /dev /sys /proc
 mount "$NEWROOT" -o remount,ro
+umount /dev /sys /proc
 
 exec /sbin/switch_root $NEWROOT /sbin/init
