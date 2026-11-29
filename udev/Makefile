@@ -13,3 +13,11 @@ install:
 	cp udev-block-remove $(DESTDIR)$(SCRIPTSDIR)
 	cp udev-usb-add-change $(DESTDIR)$(SCRIPTSDIR)
 	cp udev-usb-remove $(DESTDIR)$(SCRIPTSDIR)
+	install -m0755 qubes-dmroot-udev $(DESTDIR)$(SCRIPTSDIR)
+ifdef DEBIANBUILD
+	mkdir -p $(DESTDIR)/lib/systemd/system
+	install -m0644 qubes-dmroot-udev.service $(DESTDIR)/lib/systemd/system/
+else
+	mkdir -p $(DESTDIR)/usr/lib/systemd/system
+	install -m0644 qubes-dmroot-udev.service $(DESTDIR)/usr/lib/systemd/system/
+endif

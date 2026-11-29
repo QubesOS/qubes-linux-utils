@@ -1,0 +1,47 @@
+#!/bin/sh
+# Ensure the udev rule creating the /dev/mapper/dmroot symlink is present.
+
+set -ueo pipefail
+
+RULESDIR=/run/udev/rules.d
+RULEFILE=$RULESDIR/90-qubes-root.rules
+SYMLINK=/dev/mapper/dmroot
+
+if ! [ -L "$SYMLINK" ]; then
+    echo "There is no $SYMLINK, not doing udev rules" >&2
+    exit
+fi
+
+if grep -q 'SYMLINK[[:space:]]*\+?=[[:space:]]*"?mapper/dmroot' \
+       /run/udev/rules.d/*.rules 2>/dev/null; then
+    echo "Udev rule already exists" >&2
+    exit
+fi
+
+# At this point, the rule is needed but missing - further early exits are failures
+
+dev=$(readlink -f "$SYMLINK") || exit
+
+target=
+if [ -b "$dev" ]; then
+    case "$dev" in
+        /dev/xvd*) target=${dev#/dev/} ;;
+    esac
+fi
+
+if [ -z "$target" ]; then
+    echo "$SYMLINK doesn't point at /dev/xvd*, not doing udev rule" >&2
+    exit 1
+fi
+
+# The rule is missing: install it in /run/udev/rules.d.
+mkdir -p "$RULESDIR"
+printf 'KERNEL=="%s", SYMLINK+="mapper/dmroot"\n' "$target" > "$RULEFILE"
+
+# Reload if already running
+if systemctl is-active -q systemd-udevd; then
+    udevadm control --reload-rules || :
+    udevadm trigger --action=change /sys/block/"$target" || :
+fi
+
+exit 0
