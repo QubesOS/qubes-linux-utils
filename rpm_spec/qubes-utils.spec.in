@@ -115,14 +115,17 @@ make install install-selinux DESTDIR=%{buildroot} PYTHON=%{__python3} NO_REBUILD
 %systemd_post qubes-meminfo-writer-dom0.service
 # VM
 %systemd_post qubes-meminfo-writer.service
+%systemd_post qubes-dmroot-udev.service
 
 %preun
 %systemd_preun qubes-meminfo-writer-dom0.service
 %systemd_preun qubes-meminfo-writer.service
+%systemd_preun qubes-dmroot-udev.service
 
 %postun
 %systemd_postun_with_restart qubes-meminfo-writer-dom0.service
 %systemd_postun_with_restart qubes-meminfo-writer.service
+%systemd_postun qubes-dmroot-udev.service
 
 %post libs -p /sbin/ldconfig
 %postun libs -p /sbin/ldconfig
@@ -136,6 +139,8 @@ rm -rf $RPM_BUILD_ROOT
 %_tmpfilesdir/xen-devices-qubes.conf
 %dir %{_prefix}/lib/qubes
 %{_prefix}/lib/qubes/udev-*
+%{_prefix}/lib/qubes/qubes-dmroot-udev
+%{_unitdir}/qubes-dmroot-udev.service
 %{_bindir}/meminfo-writer
 %{_unitdir}/qubes-meminfo-writer.service
 %{_unitdir}/qubes-meminfo-writer-dom0.service

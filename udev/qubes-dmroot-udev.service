@@ -1,0 +1,12 @@
+[Unit]
+Description=Ensure the udev rule for the /dev/mapper/dmroot symlink
+DefaultDependencies=no
+Before=qubes-rootfs-resize.service
+Before=local-fs.target systemd-fsck-root.service
+
+[Service]
+Type=oneshot
+ExecStart=/usr/lib/qubes/qubes-dmroot-udev
+
+[Install]
+WantedBy=multi-user.target

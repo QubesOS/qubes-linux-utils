@@ -1,5 +1,6 @@
 usr/bin/meminfo-writer
 lib/systemd/system/qubes-meminfo-writer.service
+lib/systemd/system/qubes-dmroot-udev.service
 usr/lib/qubes/*
 usr/lib/udev/*
 usr/lib/tmpfiles.d/xen-devices-qubes.conf
