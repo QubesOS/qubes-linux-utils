@@ -248,63 +248,65 @@ static bool flag_check(const uint32_t flags)
     return (flags & ~(__typeof__(flags))allowed) == 0;
 }
 
-/* Validates whether input string starts with a valid 3-bit SGR color code sequence.
- * Code generated using the re2c software to validate the following regular expression (re2c format):
+/* Validates whether input string starts with a valid 3-bit SGR color code
+ * sequence. Code generated using the re2c software to validate the following
+ * regular expression (re2c format):
  * "["";"*([0]*([0]|[3-4][0-7])(";"+[0]*([0]|[3-4][0-7]))*";"*)?"m"
  * @param color_code_sequence Input string (read-only)
  * @return 1 if input string starts with a valid sequence or 0 if it doesn't
  */
-static int validate_3bit_sgr_color_code_sequence(const char *color_code_sequence){
-	const char* yymarker;
-	{
-		unsigned char yych;
-		yych = (unsigned char) *color_code_sequence;
-		switch (yych) {
-			case '[': goto yy3;
-			default: goto yy1;
-		}
+static int validate_3bit_sgr_color_code_sequence(const char *color_code_sequence)
+{
+    const char* yymarker;
+    {
+        unsigned char yych;
+        yych = (unsigned char) *color_code_sequence;
+        switch (yych) {
+            case '[': goto yy3;
+            default: goto yy1;
+        }
 yy1:
-		++color_code_sequence;
+        ++color_code_sequence;
 yy2:
-		{ return 0; }
+        { return 0; }
 yy3:
-		yych = (unsigned char) *(yymarker = ++color_code_sequence);
-		switch (yych) {
-			case '0':
-			case ';': goto yy4;
-			case '3' ... '4': goto yy6;
-			case 'm': goto yy7;
-			default: goto yy2;
-		}
+        yych = (unsigned char) *(yymarker = ++color_code_sequence);
+        switch (yych) {
+            case '0':
+            case ';': goto yy4;
+            case '3' ... '4': goto yy6;
+            case 'm': goto yy7;
+            default: goto yy2;
+        }
 yy4:
-		yych = (unsigned char) *++color_code_sequence;
-		switch (yych) {
-			case '0':
-			case ';': goto yy4;
-			case '3' ... '4': goto yy6;
-			case 'm': goto yy7;
-			default: goto yy5;
-		}
+        yych = (unsigned char) *++color_code_sequence;
+        switch (yych) {
+            case '0':
+            case ';': goto yy4;
+            case '3' ... '4': goto yy6;
+            case 'm': goto yy7;
+            default: goto yy5;
+        }
 yy5:
-		color_code_sequence = yymarker;
-		goto yy2;
+        color_code_sequence = yymarker;
+        goto yy2;
 yy6:
-		yych = (unsigned char) *++color_code_sequence;
-		switch (yych) {
-			case '0' ... '7': goto yy8;
-			default: goto yy5;
-		}
+        yych = (unsigned char) *++color_code_sequence;
+        switch (yych) {
+            case '0' ... '7': goto yy8;
+            default: goto yy5;
+        }
 yy7:
-		++color_code_sequence;
-		{ return 1; }
+        ++color_code_sequence;
+        { return 1; }
 yy8:
-		yych = (unsigned char) *++color_code_sequence;
-		switch (yych) {
-			case ';': goto yy4;
-			case 'm': goto yy7;
-			default: goto yy5;
-		}
-	}
+        yych = (unsigned char) *++color_code_sequence;
+        switch (yych) {
+            case ';': goto yy4;
+            case 'm': goto yy7;
+            default: goto yy5;
+        }
+    }
 }
 
 QUBES_PURE_PUBLIC int
@@ -456,7 +458,7 @@ qubes_pure_sanitize_string_safe_for_display_ext(const char *const untrusted_str,
         for (int k = 0; k < utf8_ret; k++) {
             result[j++] = untrusted_str[i++];
         }
-	};
+    };
     // Enforce null termination of the result string
     result[j++] = '\0';
     return j;
