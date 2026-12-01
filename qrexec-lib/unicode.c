@@ -367,22 +367,31 @@ qubes_pure_validate_symbolic_link(const uint8_t *untrusted_name,
 }
 
 QUBES_PURE_PUBLIC bool
-qubes_pure_string_safe_for_display(const char *untrusted_str, 
-								   size_t line_length, 
-								   bool allow_color)
+qubes_pure_string_safe_for_display(const char *untrusted_str, size_t line_length)
+{
+    return qubes_pure_string_safe_for_display_ext(untrusted_str, line_length,
+            QUBES_PURE_COLOR_DEFAULT);
+}
+
+QUBES_PURE_PUBLIC bool
+qubes_pure_string_safe_for_display_ext(const char *untrusted_str,
+                                       size_t line_length,
+                                       int flags)
 {
     assert(line_length == 0 && "Not yet implemented: nonzero line length");
     size_t i = 0;
     do {
         if (untrusted_str[i] >= 0x20 && untrusted_str[i] <= 0x7E) {
             i++;
-        } else if (allow_color && untrusted_str[i] == 0x1B && untrusted_str[i+1]) { 
-			if (validate_3bit_sgr_color_code_sequence(&untrusted_str[i+1])) { 
-				i++;
-			} else {
-				return false;
-			}
-		} else {
+        } else if ((flags & QUBES_PURE_ALLOW_COLOR) != 0
+                    && untrusted_str[i] == 0x1B
+                    && untrusted_str[i+1]) {
+            if (validate_3bit_sgr_color_code_sequence(&untrusted_str[i+1])) {
+                i++;
+            } else {
+                return false;
+            }
+        } else {
             int utf8_ret = validate_utf8_char_safe_for_display((const uint8_t *)(untrusted_str + i));
             if (utf8_ret > 0) {
                 i += utf8_ret;
@@ -397,9 +406,17 @@ qubes_pure_string_safe_for_display(const char *untrusted_str,
 QUBES_PURE_PUBLIC size_t
 qubes_pure_sanitize_string_safe_for_display(const char *const untrusted_str,
                                             char *result,
-                                            const size_t max_line_length,
-											bool allow_color)
-											
+                                            const size_t max_line_length)
+{
+    return qubes_pure_sanitize_string_safe_for_display_ext(untrusted_str,
+            result, max_line_length, QUBES_PURE_COLOR_DEFAULT);
+}
+
+QUBES_PURE_PUBLIC size_t
+qubes_pure_sanitize_string_safe_for_display_ext(const char *const untrusted_str,
+                                                char *result,
+                                                const size_t max_line_length,
+                                                int flags)
 {
     if (max_line_length == 0) {
         return 0;
@@ -413,14 +430,16 @@ qubes_pure_sanitize_string_safe_for_display(const char *const untrusted_str,
             result[j++] = untrusted_str[i++];
             continue;
         }
-		// check for valid color code sequence
-		if (allow_color && untrusted_str[i] == 0x1B && untrusted_str[i+1]) { 
-				if (validate_3bit_sgr_color_code_sequence(&untrusted_str[i+1])) { 
-					// keep the valid ANSI escape sequence
-					result[j++] = untrusted_str[i++]; 
-					continue;
-				}
-		}
+        // check for valid color code sequence
+        if ((flags & QUBES_PURE_ALLOW_COLOR) != 0
+                && untrusted_str[i] == 0x1B
+                && untrusted_str[i+1]) {
+            if (validate_3bit_sgr_color_code_sequence(&untrusted_str[i+1])) {
+                // keep the valid ANSI escape sequence
+                result[j++] = untrusted_str[i++];
+                continue;
+            }
+        }
         int utf8_ret = validate_utf8_char_and_return_len((const uint8_t *)(untrusted_str + i));
         if (utf8_ret < 0) {
             // unsafe character with length of -utf8_ret
