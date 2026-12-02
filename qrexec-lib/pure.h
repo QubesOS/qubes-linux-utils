@@ -190,27 +190,63 @@ QUBES_PURE_PUBLIC bool
 qubes_pure_code_point_safe_for_display(uint32_t code_point);
 
 /**
- * Validate that `untrusted_str` is safe to display.  To be considered safe to
- * display, a string must be valid UTF-8 and contain no control characters
- * except perhaps newline.  The string must also contain no characters that
- * are considered unsafe for display by qubes_pure_code_point_safe_for_display().
+ * Flags to define sanitization behavior for color code sequences in logging
+ * output.
+ */
+enum QubesColorValidationFlags {
+    // Do not allow for colored logging by default.
+    QUBES_PURE_COLOR_DEFAULT = 0,
+    // Allow valid color code sequences for colored logging.
+    QUBES_PURE_ALLOW_COLOR = (1 << 0),
+};
+
+/**
+ * Wrapper for qubes_pure_string_safe_for_display_ext. A call to
+ * qubes_pure_string_safe_for_display passes QUBES_PURE_COLOR_DEFAULT
+ * to the flags argument of qubes_pure_string_safe_for_display_ext.
  */
 QUBES_PURE_PUBLIC bool
 qubes_pure_string_safe_for_display(const char *untrusted_str,
                                    size_t line_length);
+/**
+ * Validate that `untrusted_str` is safe to display.  To be considered safe to
+ * display, a string must be valid UTF-8 and contain no control characters
+ * except perhaps newline.  The string must also contain no characters that
+ * are considered unsafe for display by qubes_pure_code_point_safe_for_display().
+ * If `(flags & QUBES_PURE_ALLOW_COLOR) != 0`, considers strings safe for display
+ * that contain ANSI escape sequences in valid color code sequences to allow for
+ * colored logging.
+ */
+QUBES_PURE_PUBLIC bool
+qubes_pure_string_safe_for_display_ext(const char *untrusted_str,
+                                       size_t line_length,
+                                       int flags);
 
+/**
+ * Wrapper for qubes_pure_sanitize_string_safe_for_display_ext. A call to
+ * qubes_pure_sanitize_string_safe_for_display passes QUBES_PURE_COLOR_DEFAULT
+ * to the flags argument of qubes_pure_sanitize_string_safe_for_display_ext.
+ */
+QUBES_PURE_PUBLIC size_t
+qubes_pure_sanitize_string_safe_for_display(const char *untrusted_str,
+                                            char *result,
+                                            size_t max_line_length);
 /**
  * Implements filtering and replaces non-printable/non-safe characters with `_`.
  *
  * @param str Input string (read-only)
  * @param result Buffer to store the sanitized output (must be max_line_length)
  * @param max_line_length Maximum length of the input string to process
- * @return The length of the sanitized string written to result (including null terminator)
+ * @param flags If `(flags & QUBES_PURE_ALLOW_COLOR) != 0`, does not sanitize ANSI
+ * escape sequences in valid color code sequences to allow for colored logging
+ * @return The length of the sanitized string written to result (including null
+ * terminator)
  */
 QUBES_PURE_PUBLIC size_t
-qubes_pure_sanitize_string_safe_for_display(const char *untrusted_str,
-                                            char *result,
-                                            size_t max_line_length);
+qubes_pure_sanitize_string_safe_for_display_ext(const char *untrusted_str,
+                                                char *result,
+                                                size_t max_line_length,
+                                                int flags);
 
 /** Initialize a QubesSlice from a nul-terminated string. */
 static inline struct QubesSlice

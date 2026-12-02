@@ -158,6 +158,51 @@ static void test_string_sanitization(void)
     len = qubes_pure_sanitize_string_safe_for_display("a\xED\xA0\x80""b", buf, 10);
     assert(len == 4);
     assert(strcmp(buf, "a_b") == 0);
+
+    // 13. Colored ASCII (3-bit SGR)
+    len = qubes_pure_sanitize_string_safe_for_display_ext("\x1B[31mred\x1B[0mreset", buf, sizeof(buf), QUBES_PURE_ALLOW_COLOR);
+    assert(len == 18);
+    assert(strcmp(buf, "\x1B[31mred\x1B[0mreset") == 0);
+
+    // 14. Colored ASCII (3-bit SGR)
+    len = qubes_pure_sanitize_string_safe_for_display_ext("\x1B[31;0000;;;000034;43mblueyellow\x1B[;;;;0000mreset", buf, sizeof(buf), QUBES_PURE_ALLOW_COLOR);
+    assert(len == 49);
+    assert(strcmp(buf, "\x1B[31;0000;;;000034;43mblueyellow\x1B[;;;;0000mreset") == 0);
+
+    // 15. Invalidly and validly colored ASCII (non 3-bit SGR, 3-bit SGR)
+    len = qubes_pure_sanitize_string_safe_for_display_ext("\x1B[91;43mbrightredyellow\x1B[36;41mcyanred\x1B[0mreset", buf, sizeof(buf), QUBES_PURE_ALLOW_COLOR);
+    assert(len == 48);
+    assert(strcmp(buf, "_[91;43mbrightredyellow\x1B[36;41mcyanred\x1B[0mreset") == 0);
+
+    // 16. Invalid use of ANSI escape sequence
+    len = qubes_pure_sanitize_string_safe_for_display_ext("\x1BHello", buf, sizeof(buf), QUBES_PURE_ALLOW_COLOR);
+    assert(len == 7);
+    assert(strcmp(buf, "_Hello") == 0);
+
+    // 17. Valid color code, with no color information input (yy3 case 'm', yy7)
+    len = qubes_pure_sanitize_string_safe_for_display_ext("\x1B[m", buf, sizeof(buf), QUBES_PURE_ALLOW_COLOR);
+    assert(len == 4);
+    assert(strcmp(buf, "\x1B[m") == 0);
+
+    // 18. Invalid color code (yy4 default case, yy5)
+    len = qubes_pure_sanitize_string_safe_for_display_ext("\x1B[;52m", buf, sizeof(buf), QUBES_PURE_ALLOW_COLOR);
+    assert(len == 7);
+    assert(strcmp(buf, "_[;52m") == 0);
+
+    // 19. Invalid color code (yy6 default case, yy5)
+    len = qubes_pure_sanitize_string_safe_for_display_ext("\x1B[38m", buf, sizeof(buf), QUBES_PURE_ALLOW_COLOR);
+    assert(len == 6);
+    assert(strcmp(buf, "_[38m") == 0);
+
+    // 20. Invalid color code (yy8 default case, yy5)
+    len = qubes_pure_sanitize_string_safe_for_display_ext("\x1B[372m", buf, sizeof(buf), QUBES_PURE_ALLOW_COLOR);
+    assert(len == 7);
+    assert(strcmp(buf, "_[372m") == 0);
+
+    // 21. Unallowed colored ASCII (default)
+    len = qubes_pure_sanitize_string_safe_for_display("\x1B[31mred\x1B[0mreset", buf, sizeof(buf));
+    assert(len == 18);
+    assert(strcmp(buf, "_[31mred_[0mreset") == 0);
 }
 
 static void test_parse_nonneg_ll(void)
@@ -440,6 +485,18 @@ int main(int argc, char **argv)
             }
         }
     }
+
+    /* ANSI escape sequence is allowed if colored logs are allowed and color
+     * code sequence is valid 3-bit SGR */
+    // Colored logs not allowed (default)
+    assert(!qubes_pure_string_safe_for_display(u8"\x1B[31mred\x1B[0mreset", 0));
+    // Colored logs allowed
+    assert(qubes_pure_string_safe_for_display_ext(u8"\x1B[31mred\x1B[0mreset", 0, QUBES_PURE_ALLOW_COLOR));
+    assert(qubes_pure_string_safe_for_display_ext(u8"\x1B[31;0000;;;000034;43mblueyellow\x1B[;;;;0000mreset", 0, QUBES_PURE_ALLOW_COLOR));
+    // Colored logs allowed, but not 3-bit SGR
+    assert(!qubes_pure_string_safe_for_display_ext(u8"\x1B[91;43mbrightredyellow\x1B[36;41mcyanred\x1B[0mreset", 0, QUBES_PURE_ALLOW_COLOR));
+    // Colored logs allowed, invalid color code sequence
+    assert(!qubes_pure_string_safe_for_display_ext(u8"\x1BHello", 0, QUBES_PURE_ALLOW_COLOR));
 
     /* Check for code points that cannot be assigned characters */
     for (uint64_t i = 0; i <= UINT32_MAX >> 0; ++i) {
