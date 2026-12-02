@@ -178,7 +178,27 @@ static void test_string_sanitization(void)
     assert(len == 7);
     assert(strcmp(buf, "_Hello") == 0);
 
-    // 17. Unallowed colored ASCII (default)
+    // 17. Valid color code, with no color information input (yy3 case 'm', yy7)
+    len = qubes_pure_sanitize_string_safe_for_display_ext("\x1B[m", buf, sizeof(buf), QUBES_PURE_ALLOW_COLOR);
+    assert(len == 4);
+    assert(strcmp(buf, "\x1B[m") == 0);
+
+    // 18. Invalid color code (yy4 default case, yy5)
+    len = qubes_pure_sanitize_string_safe_for_display_ext("\x1B[;52m", buf, sizeof(buf), QUBES_PURE_ALLOW_COLOR);
+    assert(len == 7);
+    assert(strcmp(buf, "_[;52m") == 0);
+
+    // 19. Invalid color code (yy6 default case, yy5)
+    len = qubes_pure_sanitize_string_safe_for_display_ext("\x1B[38m", buf, sizeof(buf), QUBES_PURE_ALLOW_COLOR);
+    assert(len == 6);
+    assert(strcmp(buf, "_[38m") == 0);
+
+    // 20. Invalid color code (yy8 default case, yy5)
+    len = qubes_pure_sanitize_string_safe_for_display_ext("\x1B[372m", buf, sizeof(buf), QUBES_PURE_ALLOW_COLOR);
+    assert(len == 7);
+    assert(strcmp(buf, "_[372m") == 0);
+
+    // 21. Unallowed colored ASCII (default)
     len = qubes_pure_sanitize_string_safe_for_display("\x1B[31mred\x1B[0mreset", buf, sizeof(buf));
     assert(len == 18);
     assert(strcmp(buf, "_[31mred_[0mreset") == 0);
