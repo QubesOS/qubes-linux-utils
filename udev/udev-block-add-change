@@ -199,6 +199,13 @@ for part in /sys$DEVPATH/$NAME*; do
     fi
 done
 
+# and it is a fixed disk (e.g. the system disk), not a removable one
+if [ -n "$USED" ] && [ -z "$USB_PARENT" ] && \
+        [ "$(cat /sys$DEVPATH/removable 2>/dev/null)" != 1 ]; then
+    xs_remove
+    exit 0
+fi
+
 # or "empty" loop device
 if [ "$MAJOR" -eq 7 -a ! -d /sys/$DEVPATH/loop ]; then
     xs_remove
