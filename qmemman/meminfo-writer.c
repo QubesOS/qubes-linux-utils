@@ -12,7 +12,7 @@
 #include <signal.h>
 
 long prev_used_mem;
-long prev_used_swap;
+long prev_used_swap = -1; /* nothing reported yet */
 int used_mem_change_threshold;
 int used_swap_change_threshold;
 int delay;
@@ -97,7 +97,7 @@ UsedMem *parse(const char *meminfo_buf, const char* dom_current_buf)
 		used_swap_diff = used_swap - prev_used_swap;
 		if (used_swap_diff < 0)
 			used_swap_diff = -used_swap_diff;
-		if (used_swap_diff > used_swap_change_threshold || prev_used_swap == 0) {
+		if (used_swap_diff > used_swap_change_threshold || prev_used_swap < 0) {
 			prev_used_swap = used_swap;
 			snprintf(used_swap_buf, sizeof(used_swap_buf), "%lld", used_swap);
 			ret_swap = used_swap_buf;
