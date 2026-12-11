@@ -11,5 +11,6 @@ debian/changelog.*
 /qrexec-lib/unicode-class-table.c
 /qrexec-lib/unicode-generator
 /qrexec-lib/validator-test
+/qrexec-lib/filecopy-test
 /qrexec-lib/libqubes-*.so*
 /imgconverter/qubesimgconverter.egg-info/
