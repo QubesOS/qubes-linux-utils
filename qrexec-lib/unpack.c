@@ -315,7 +315,7 @@ static void process_one_file_link(struct file_header *untrusted_hdr,
                                                   (const uint8_t *)untrusted_content,
                                                   flags);
     if (rc != 0)
-        do_exit(-rc, untrusted_content);
+        do_exit(-rc, untrusted_name);
 
     if ((path_dup = strdup(untrusted_name)) == NULL)
         do_exit(ENOMEM, untrusted_name);
