@@ -11,7 +11,7 @@ void register_notify_progress(notify_progress_t *func)
 
 int copy_file(int outfd, int infd, long long size, unsigned long *crc32)
 {
-    char buf[4096];
+    char buf[65536];
     long long written = 0;
     int ret;
     int count;
