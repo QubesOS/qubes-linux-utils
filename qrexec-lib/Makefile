@@ -11,7 +11,7 @@ pure_objs := unicode.o qube-name.o parse-integer.o
 
 all: libqubes-rpc-filecopy.so.$(SO_VER) $(pure_lib).$(pure_sover)
 libqubes-rpc-filecopy.so.$(SO_VER): $(objs) ./$(pure_lib).$(pure_sover)
-	$(CC) -shared $(LDFLAGS) -Wl,-soname,$@ -o $@ $^
+	$(CC) -shared $(LDFLAGS) -Wl,-soname,$@ -o $@ $^ -lz
 validator-test: validator-test.o ./$(pure_lib).$(pure_sover)
 	libs=$$(pkg-config --libs icu-uc) && $(CC) '-Wl,-rpath,$$ORIGIN' $(LDFLAGS) -o $@ $^ $$libs
 filecopy-test: filecopy-test.o ./libqubes-rpc-filecopy.so.$(SO_VER) ./$(pure_lib).$(pure_sover)
