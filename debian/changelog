@@ -1,3 +1,22 @@
+qubes-utils (4.4.1) unstable; urgency=medium
+
+  [ Marek Marczykowski-Górecki ]
+  * debian: adjust depency generator for libqubes-pure0
+
+  [ faycalbaklouti ]
+  * meminfo-writer: do not rewrite swapinfo on every sample
+
+  [ hippalectryon ]
+  * qrexec-lib: let the receiver decide what to do with existing files
+
+  [ faycalbaklouti ]
+  * qrexec-lib: name the refused symlink, not its target
+
+  [ Marek Marczykowski-Górecki ]
+  * debian: bump version for introduced register_conflict_handler
+
+ -- Marek Marczykowski-Górecki <marmarek@invisiblethingslab.com>  Mon, 21 Dec 2026 23:28:49 +0100
+
 qubes-utils (4.4.0) unstable; urgency=medium
 
   [ Ben Grande ]
