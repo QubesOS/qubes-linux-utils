@@ -59,6 +59,7 @@ Development header and files for qubes-utils
 Summary: Qubes utils libraries
 Release:	1%{?dist}
 BuildRequires:	pkgconfig(icu-uc)
+BuildRequires:	pkgconfig(zlib)
 BuildRequires:	python3
 
 %description libs

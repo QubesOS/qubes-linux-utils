@@ -13,6 +13,7 @@ depends=(
     pkgconfig
     python-setuptools
     icu
+    zlib
     qubes-libvchan-xen
 )
 options=('staticlibs')
@@ -34,6 +35,7 @@ package_qubes-vm-utils() {
         python-pillow
         python-numpy
         icu
+        zlib
     )
     install=archlinux/PKGBUILD-qubes-vm-utils.install
 
