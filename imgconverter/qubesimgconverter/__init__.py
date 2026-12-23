@@ -23,13 +23,8 @@ Toolkit for secure transfer and conversion of images between Qubes VMs.'''
 
 import os
 import re
-try:
-    from io import BytesIO
-except ImportError:
-    from cStringIO import StringIO as BytesIO
 import subprocess
 import sys
-import unittest
 import asyncio
 
 import PIL.Image
@@ -321,9 +316,6 @@ expects header+RGBA on stdin. This method is invoked from qvm-imgconverter-clien
 
     def __eq__(self, other):
         return self._size == other._size and self._rgba == other._rgba
-
-    def __ne__(self, other):
-        return not self.__eq__(other)
 
 def hex_to_int(colour, channels=3, depth=1):
     '''Convert hex colour definition to tuple of ints.'''
