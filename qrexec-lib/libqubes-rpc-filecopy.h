@@ -74,6 +74,8 @@ enum copy_flags {
     COPY_ALLOW_UNSAFE_CHARACTERS = (1 << 2),
     COPY_ALLOW_NON_CANONICAL_SYMLINKS = (1 << 3),
     COPY_ALLOW_UNSAFE_SYMLINKS = (1 << 4),
+    /* Seek past all-zero blocks when unpacking regular files. */
+    COPY_SPARSE = (1 << 5),
 };
 
 /* what to do when a file to unpack already exists */

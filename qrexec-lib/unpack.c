@@ -330,7 +330,7 @@ static void discard_data(unsigned long long len, const char *untrusted_name)
 
 static void process_one_file_reg(struct file_header *untrusted_hdr,
                                  const char *untrusted_name,
-                                 uint32_t flags)
+                                 uint32_t flags, int sparse)
 {
     int ret;
     int fdout = -1, safe_dirfd;
@@ -372,7 +372,7 @@ static void process_one_file_reg(struct file_header *untrusted_hdr,
         wait_for_space(fdout,
             untrusted_hdr->filelen + opt_wait_for_space_margin);
     }
-    ret = copy_file(fdout, 0, untrusted_hdr->filelen, &crc32_sum);
+    ret = copy_file_internal(fdout, 0, untrusted_hdr->filelen, &crc32_sum, sparse);
     if (ret != COPY_FILE_OK) {
         if (ret == COPY_FILE_READ_EOF
                 || ret == COPY_FILE_READ_ERROR)
@@ -485,7 +485,8 @@ static void process_one_file(struct file_header *untrusted_hdr, int flags)
         do_exit(LEGAL_EOF, NULL); // hopefully remote has produced error message
     untrusted_namebuf[namelen] = 0;
     if (S_ISREG(untrusted_hdr->mode))
-        process_one_file_reg(untrusted_hdr, untrusted_namebuf, validate_flags);
+        process_one_file_reg(untrusted_hdr, untrusted_namebuf, validate_flags,
+                             flags & COPY_SPARSE);
     else if (S_ISLNK(untrusted_hdr->mode) && (flags & COPY_ALLOW_SYMLINKS))
         process_one_file_link(untrusted_hdr, untrusted_namebuf, validate_flags);
     else if (S_ISDIR(untrusted_hdr->mode) && (flags & COPY_ALLOW_DIRECTORIES))
